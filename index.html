@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>D4X TRADER VIP </title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;500;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background: #000; font-family: 'Poppins', sans-serif; overflow:hidden; touch-action: none; position: relative; width: 100vw; height: 100vh; }
+  .site-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 1; }
+  #adminNoticeBar { display:none; position:fixed; top:0; left:0; width:100%; background:rgba(255,0,102,0.9); color:#fff; z-index:999999; padding:5px 0; font-size:12px; font-weight:bold; overflow:hidden; }
+  #floatingCenterLogo { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60vw; max-width: 300px; opacity: 0.12; z-index: 2; pointer-events: none; animation: smoothTilt 6s ease-in-out infinite; }
+  @keyframes smoothTilt { 0%, 100% { transform: translate(-50%, -50%) rotate(-5deg); } 50% { transform: translate(-50%, -50%) rotate(5deg); } }
+  #rippleLayer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999999; }
+  .ripple { position: absolute; width: 10px; height: 10px; background: rgba(0, 238, 255, 0.8); border-radius: 50%; transform: scale(0); animation: ripple-anim 0.5s ease-out; box-shadow: 0 0 10px #00eeff; }
+  @keyframes ripple-anim { to { transform: scale(6); opacity: 0; } }
+  #signalBox { position: fixed; top: 180px; left: 50%; transform: translateX(-50%); width: 250px; background: rgba(5, 15, 30, 0.95); border: 2px solid #00eeff; border-radius: 20px; padding: 12px; z-index: 10000; display: none; text-align: center; box-shadow: 0 0 25px rgba(0, 238, 255, 0.5); backdrop-filter: blur(12px); border-bottom: 4px solid #00eeff; }
+  .panel-header { font-family: 'Orbitron'; font-size: 11px; color: #fff; font-weight: 800; text-transform: uppercase; border-bottom: 1px solid rgba(0, 238, 255, 0.2); padding-bottom: 6px; margin-bottom: 10px; position: relative; }
+  .close-icon { position: absolute; right: 0; top: 0; font-size: 14px; color: #00eeff; cursor: pointer; padding: 2px; }
+  .pred-label { color: #fff; font-size: 10px; font-weight: bold; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .signal-val { font-family: 'Orbitron'; font-size: 22px; font-weight: 900; color: #00eeff; text-shadow: 0 0 10px #00eeff; margin-bottom: 8px; }
+  .inner-card { background: rgba(0, 0, 0, 0.5); border-radius: 12px; padding: 8px 12px; text-align: left; border: 1px solid rgba(0, 238, 255, 0.1); }
+  .game-info { color: #00eeff; font-size: 9px; font-weight: bold; font-family: 'Orbitron'; }
+  .period-val { color: #fff; font-size: 11px; font-weight: bold; margin: 2px 0 6px 0; }
+  .status-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 6px; }
+  .live-status { color: #22c55e; font-size: 9px; font-weight: bold; display: flex; align-items: center; gap: 4px; }
+  .live-dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; animation: blink 1s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .ms-status { color: #00eeff; font-size: 10px; font-weight: bold; }
+  .tg-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #00eeff; color: #000; width: 100%; margin-top: 10px; padding: 8px; border-radius: 20px; text-decoration: none; font-size: 11px; font-weight: 900; font-family: 'Orbitron'; }
+  #minimizedLogo { position: fixed; top: 180px; left: 20px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid #00eeff; background: #000; z-index: 10001; display: none; overflow: hidden; box-shadow: 0 0 15px #00eeff; cursor: pointer; }
+  .floating-container { position: fixed; top: 50%; right: 15px; transform: translateY(-50%); z-index: 1500; display: flex; flex-direction: column; gap: 15px; }
+  .logo-btn { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #00eeff; background: #000; overflow: hidden; box-shadow: 0 0 10px #00eeff; cursor: pointer; }
+  .finger-btn { width: 50px; height: 50px; background: rgba(0,0,0,0.8); border: 2px solid #ff0066; border-radius: 12px; display: none; justify-content: center; align-items: center; cursor: pointer; }
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 2000; display: none; align-items: center; justify-content: center; }
+  .login-card { width: 280px; background: #0f0518; border-radius: 20px; padding: 40px 20px 20px; border: 2px solid #7b2cbf; text-align: center; position: relative; }
+  .shake { animation: shake-anim 0.3s ease-in-out; }
+  @keyframes shake-anim { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(8px); } 75% { transform: translateX(-8px); } }
+  .input-box { width: 100%; background: #0b0212; border: 1px solid #3b0764; padding: 12px; margin-bottom: 10px; color: #fff; text-align: center; border-radius: 10px; outline: none; font-size: 13px; }
+  .enter-btn { width: 100%; padding: 12px; background: linear-gradient(90deg, #7b2cbf, #22c55e); border: none; border-radius: 10px; color: #fff; font-weight: bold; cursor: pointer; }
+  .target-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; color: #ff0000; font-family: 'Orbitron'; text-align: center; border: 0px solid red; transition: border 0.2s; }
+  .alert-active { animation: alert-blink 0.5s infinite alternate; }
+  @keyframes alert-blink { from { border: 0px solid red; } to { border: 15px solid red; } }
+</style>
+</head>
+<body onmousedown="createRipple(event)" ontouchstart="createRipple(event)">
+
+<div id="adminNoticeBar"><marquee id="adminNoticeText"></marquee></div>
+<iframe id="gameFrame" class="site-frame" src="about:blank"></iframe>
+<div id="rippleLayer"></div>
+<img id="floatingCenterLogo" src="https://i.ibb.co/Lzt9YmXG/1000262328.jpg">
+<div id="minimizedLogo" onclick="maximizePanel()"><img src="https://i.ibb.co/Lzt9YmXG/1000262328.jpg" style="width:100%; height:100%; object-fit:cover;"></div>
+
+<div class="floating-container" id="uiControls">
+  <div class="logo-btn" onclick="toggleFinger()"><img id="mainLogo" src="https://i.ibb.co/Lzt9YmXG/1000262328.jpg" style="width:100%; height:100%; object-fit:cover;"></div>
+  <div class="finger-btn" id="fingerBtn" onclick="showLogin()"><i class="fas fa-fingerprint" style="color:#ff0066; font-size:24px;"></i></div>
+</div>
+
+<div class="modal-overlay" id="loginModal">
+  <div class="login-card" id="loginCard">
+    <div style="width:70px; height:70px; border-radius:50%; border:3px solid #00eeff; position:absolute; top:-35px; left:50%; transform:translateX(-50%); overflow:hidden; background:#000;">
+      <img id="loginProfile" src="https://i.ibb.co/Lzt9YmXG/1000262328.jpg" style="width:100%; height:100%;">
+    </div>
+    <h4 id="panelBrand" style="color:#fff; margin-bottom: 15px; font-family: 'Orbitron'; font-size: 14px;">D4X PRIME LOGIN</h4>
+    <input type="tel" id="uid" class="input-box" placeholder="GAME UID">
+    <input type="password" id="pass" class="input-box" placeholder="ACCESS KEY">
+    <button class="enter-btn" onclick="checkLogin()">VERIFY & INJECT</button>
+  </div>
+</div>
+
+<div class="target-screen" id="targetScreen">
+  <img src="https://cdn-icons-png.flaticon.com/512/1042/1042458.png" style="width:100px; filter: drop-shadow(0 0 15px red); margin-bottom: 20px;">
+  <div style="text-align: center; color: #ff0000; font-family: 'Orbitron'; line-height: 1.6;">
+    <h3 id="alertMsg">🚨 FBI CYBER ALERT 🚨</h3>
+    <p>YOUR ACCESS HAS BEEN TERMINATED</p>
+  </div>
+  <h1 id="targetCount" style="font-size:60px; margin-top: 20px;">3</h1>
+</div>
+
+<div id="signalBox">
+  <div class="panel-header" id="sigHeader">SX VIP MODZ SYSTEM <i class="fas fa-compress-alt close-icon" onclick="minimizePanel()"></i></div>
+  <div class="pred-label">PREDICTION</div>
+  <div id="signalResult" class="signal-val">WAITING...</div>
+  <div class="inner-card">
+    <div class="game-info">WinGo 1 Min</div>
+    <div id="periodDisplay" class="period-val">--------</div>
+    <div class="status-row">
+        <div class="live-status"><span class="live-dot"></span> LIVE</div>
+        <div class="ms-status"><i class="fas fa-wifi" style="font-size: 8px;"></i> <span id="msVal">0.00</span> ms</div>
+    </div>
+  </div>
+  <a href="#" id="tgBtn" target="_blank" class="tg-btn">JOIN TELEGRAM <i class="fab fa-telegram-plane"></i></a>
+</div>
+
+<audio id="sndClick" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="sndAlert" src="https://assets.mixkit.co/active_storage/sfx/951/951-preview.mp3" loop></audio>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue, get, set, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyBuHBooAMJxZ8zr5MrhT22bKDJBABegOys", databaseURL: "https://d4xowner-default-rtdb.firebaseio.com" };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    onValue(ref(db, 'settings'), (snap) => {
+        const d = snap.val();
+        if(d) {
+            if(d.siteLink) document.getElementById('gameFrame').src = d.siteLink;
+            if(d.tgLink) document.getElementById('tgBtn').href = d.tgLink;
+            if(d.panelTitle) {
+                document.getElementById('panelBrand').innerText = d.panelTitle;
+                document.getElementById('sigHeader').childNodes[0].textContent = d.panelTitle + " ";
+            }
+            if(d.alertTitle) document.getElementById('alertMsg').innerText = "🚨 " + d.alertTitle + " 🚨";
+            if(d.bgLogo) document.getElementById('floatingCenterLogo').src = d.bgLogo;
+            if(d.loginLogo) {
+                document.getElementById('mainLogo').src = d.loginLogo;
+                document.getElementById('loginProfile').src = d.loginLogo;
+            }
+            if(d.signalLogo) document.getElementById('minimizedLogo').querySelector('img').src = d.signalLogo;
+            if(d.notice) {
+                document.getElementById('adminNoticeBar').style.display = 'block';
+                document.getElementById('adminNoticeText').innerText = d.notice;
+            } else { document.getElementById('adminNoticeBar').style.display = 'none'; }
+        }
+    });
+
+    window.checkLogin = async function() {
+        const u = document.getElementById('uid').value;
+        const p = document.getElementById('pass').value;
+        const deviceID = navigator.userAgent.replace(/\D/g, "").substring(0, 8);
+        const snapshot = await get(ref(db, 'keys/' + p));
+        const keyData = snapshot.val();
+
+        if (keyData && Date.now() < keyData.expiry) {
+            let devices = keyData.devices || {};
+            if (!devices[deviceID] && keyData.usedDevices >= keyData.deviceLimit) return alert("Device limit reached!");
+            if (!devices[deviceID]) await update(ref(db, 'keys/' + p), { usedDevices: keyData.usedDevices + 1, [`devices/${deviceID}`]: true });
+            get(ref(db, 'analytics/activeUsers')).then(s => set(ref(db, 'analytics/activeUsers'), (s.val() || 0) + 1));
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('uiControls').style.display = 'none';
+            document.getElementById('signalBox').style.display = 'block';
+            startSystem();
+        } else {
+            get(ref(db, 'analytics/wrongAttempts')).then(s => set(ref(db, 'analytics/wrongAttempts'), (s.val() || 0) + 1));
+            handleWrong(u, p);
+        }
+    }
+</script>
+
+<script>
+  function handleWrong(u, p) {
+    const card = document.getElementById('loginCard');
+    card.classList.add('shake');
+    setTimeout(() => {
+      card.classList.remove('shake');
+      document.getElementById('loginModal').style.display = 'none';
+      const ts = document.getElementById('targetScreen');
+      ts.style.display = 'flex';
+      ts.classList.add('alert-active');
+      document.getElementById('sndAlert').play().catch(()=>{});
+      let c = 3;
+      const itv = setInterval(() => {
+        c--; document.getElementById('targetCount').innerText = c;
+        if(c <= 0) {
+          clearInterval(itv);
+          window.location.href = `https://t.me/SX_TM_OWNER?text=🚨 WRONG KEY 🚨%0AUID: ${u}%0AKEY: ${p}`;
+        }
+      }, 1000);
+    }, 500);
+  }
+
+  function startSystem() {
+    setInterval(() => {
+      const now = new Date();
+      const s = now.getUTCSeconds();
+      const period = now.getUTCFullYear().toString() + (now.getUTCMonth()+1).toString().padStart(2,'0') + now.getUTCDate().toString().padStart(2,'0') + "1000" + (10001 + (now.getUTCHours()*60 + now.getUTCMinutes())).toString();
+      document.getElementById('periodDisplay').innerText = period;
+      if (s === 0 || document.getElementById('signalResult').innerText === "WAITING...") {
+        const res = ["BIG - 6", "SMALL - 3", "BIG - 9", "SMALL - 1", "BIG - 5", "SMALL - 2"];
+        document.getElementById('signalResult').innerText = res[Math.floor(Math.random() * res.length)];
+      }
+    }, 1000);
+  }
+
+  setInterval(() => {
+    const randomMs = (Math.random() * (12.45 - 0.85) + 0.85).toFixed(2);
+    document.getElementById('msVal').innerText = randomMs;
+  }, 1500);
+
+  function minimizePanel() { document.getElementById('signalBox').style.display = 'none'; document.getElementById('minimizedLogo').style.display = 'block'; }
+  function maximizePanel() { document.getElementById('signalBox').style.display = 'block'; document.getElementById('minimizedLogo').style.display = 'none'; }
+  function toggleFinger() { const f = document.getElementById('fingerBtn'); f.style.display = (f.style.display === 'flex') ? 'none' : 'flex'; }
+  function showLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+
+  function createRipple(e) {
+    document.getElementById('sndClick').currentTime = 0;
+    document.getElementById('sndClick').play().catch(()=>{});
+    const layer = document.getElementById('rippleLayer');
+    const ripple = document.createElement("div");
+    ripple.className = "ripple";
+    const x = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+    const y = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+    ripple.style.left = (x - 5) + "px"; ripple.style.top = (y - 5) + "px";
+    layer.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 500);
+  }
+
+  function makeDraggable(el) {
+    let isDragging = false, offset = [0,0];
+    el.addEventListener('touchstart', (e) => { isDragging = true; offset = [el.offsetLeft - e.touches[0].clientX, el.offsetTop - e.touches[0].clientY]; });
+    document.addEventListener('touchmove', (e) => { if (isDragging) { el.style.left = (e.touches[0].clientX + offset[0]) + 'px'; el.style.top = (e.touches[0].clientY + offset[1]) + 'px'; el.style.transform = "translateX(0)"; } });
+    document.addEventListener('touchend', () => isDragging = false);
+  }
+  makeDraggable(document.getElementById("signalBox"));
+  makeDraggable(document.getElementById("minimizedLogo"));
+</script>
+</body>
+</html>
